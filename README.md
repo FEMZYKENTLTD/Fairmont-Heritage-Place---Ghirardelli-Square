@@ -16,14 +16,14 @@ npm run build
 npm run preview
 ```
 
-React 19, TypeScript, Vite 6, Tailwind CSS 4, Motion and Lucide. Static frontend only: no database, accounts, booking processing, payments, analytics or form submissions. All factual content is local in `src/data.ts` and the page content. Official photographs load remotely from Accor's image host. No API keys or environment secrets are needed.
+React 19, TypeScript, Vite 6, Tailwind CSS 4, Motion and Lucide. Static frontend only: no database, accounts, booking processing, payments, analytics or form submissions. All factual content is local in `src/data.ts` and the page content. Official property photographs are served locally as responsive WebP files; no external image host is required. No API keys or environment secrets are needed.
 
 ## Information architecture & customer journey
 
 - Overview: editorial introduction, residence previews, destination story, official reservation destination.
 - The residences: four verified residence examples, bedroom filtering, direct official room-detail links.
 - The destination: factory heritage, waterfront setting, residence-living features.
-- Gallery: six associated official photographs; full-size images open in a new tab.
+- Gallery: six associated official photographs; an in-page lightbox supports next/previous, arrow keys, Escape, focus trapping and focus restoration.
 - Plan your stay: telephone, address, Google Maps, check-in/out, accessible accommodation guidance and FAQs.
 - Sources & credits: facts, provenance, unavailable information, image and affiliation limitations.
 - Privacy: no data collection forms; explains remote images and external services.
@@ -36,7 +36,7 @@ Reviewed 13 December 2026. Only the supplied Google Maps listing and its directl
 
 ## Quality assurance
 
-See [QA.md](QA.md). Build, type checking, lint and two DOM functional tests pass. Browser responsive and axe checks are provided but could not execute because this sandbox lacks browser system libraries. Do not interpret DOM tests as visual or WCAG certification.
+See [QA.md](QA.md). Build, strict type checking, lint, two DOM functional tests and 13 real Chromium tests pass. Seven routes are checked at 320/390/768/1024/1440/1920 px, including loaded local imagery, no horizontal overflow and automated axe WCAG A/AA rules. These automated checks are not a WCAG certification.
 
 ## Deployment
 
@@ -52,10 +52,20 @@ Alternative: import this repository into an existing Netlify account using `netl
 
 1. Obtain business approval, brand permission and photography publication rights. Remote linking is not a substitute for licensing.
 2. Confirm operating hours, contact details, accommodation policies and accessibility details directly with the hotel.
-3. Run full browser tests on a machine with Playwright prerequisites: `npx playwright install --with-deps chromium`, then `npm test`. The sandbox configuration uses an npm-distributed Chromium; for a normal workstation remove the `launchOptions` override in `playwright.config.ts` to use Playwright's default browser.
-4. Inspect actual image framing and mobile/desktop layouts in a normal browser. External image access is restricted in the sandbox.
+3. Run `npm test` for Chromium QA. The Linux configuration automatically extracts the npm-distributed browser’s bundled libraries; no external browser download is needed. On macOS/Windows, install the standard browser with `npx playwright install chromium`. Also review in real Safari/Firefox and on physical devices.
+4. Desktop/mobile screenshots and image framing were inspected in Chromium; review device-specific Safari/Firefox behavior and confirm editorial image choices with the business.
 5. Enable Pages and verify deployed assets, routing and outbound destinations.
 6. Keep `noindex, nofollow` and robots disallow for the unapproved proposal. An approved production launch should migrate to indexable paths, add per-page canonical/OG metadata and sitemap entries, and remove noindex only after approval. Hash routes cannot have separate indexable sitemap entries.
-7. For licensed self-hosted imagery, save optimized images under `public/` and update `photo()` in `src/data.ts`.
+7. Image masters are in `assets/photos/`. Run `npm run images` after replacements to generate responsive WebP variants in `public/images/`. `src/data.ts` defines captions, true source dimensions and desktop/mobile focal positions. Do not upscale low-resolution sources; replace them with licensed high-resolution masters when available.
+8. To preview a GitHub-subpath build locally, use `GITHUB_ACTIONS=true npm run build` followed by `GITHUB_ACTIONS=true npm run preview`, then open `/Fairmont-Heritage-Place---Ghirardelli-Square/`. For root hosting use ordinary `npm run build` and `npm run preview`.
+
+## Media and interaction implementation
+
+- `src/Media.tsx`: local responsive image selection, intrinsic dimensions, lazy loading, priority hero loading and an explicit recoverable failure state.
+- `src/Gallery.tsx`: native dialog, keyboard controls, category filters, scroll locking and restored trigger focus.
+- `scripts/images.mjs`: repeatable Sharp/WebP optimization, without enlargement.
+- Residence filters are URL-backed, so card destinations and reloads retain the selected bedroom category.
+- Directions links use Google Maps routing with coordinates verified from the supplied listing; the listing itself remains linked in source notes.
+- No client data collection or third-party runtime image requests. Netlify security headers are included; GitHub Pages controls its own response headers.
 
 No open-source license is asserted for third-party branding or photography.

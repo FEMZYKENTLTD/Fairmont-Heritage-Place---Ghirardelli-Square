@@ -4,3 +4,7 @@ playwright-report/
 test-results/
 .env*
 *.tsbuildinfo
+
+image-search/
+
+.cache/
