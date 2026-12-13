@@ -1,0 +1,3 @@
+# Independent, unapproved design proposal. Keep out of search results.
+User-agent: *
+Disallow: /
